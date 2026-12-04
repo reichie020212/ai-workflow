@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Block a commit message that names something private.
+ROOT="$(git rev-parse --show-toplevel)"
+"$ROOT/scripts/check-private.sh" --message "$1"
