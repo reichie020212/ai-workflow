@@ -52,3 +52,20 @@ test_doctor_finds_pinned_third_party() {
   HOME="$d/home" assert_exit 0 "$ROOT/scripts/doctor.sh" --project "$d"
   assert_contains "$OUT" "ok   third-party superpowers 7.0.2"
 }
+
+test_doctor_fails_when_an_import_dangles() {
+  local d c; d="$(make_tmp)"; mkdir -p "$d/home"
+  c="$(mktemp -d "${TMPDIR:-/tmp}/aiwf-clone.XXXXXX")/clone"   # no space: user installs refuse one
+  copy_clone "$c"
+  HOME="$d/home" "$c/scripts/install.sh" --kit developer --tool gemini --target user --yes >/dev/null 2>&1
+  HOME="$d/home" assert_exit 0 "$ROOT/scripts/doctor.sh" --user
+  rm -rf "$c/core"
+  HOME="$d/home" assert_exit 1 "$ROOT/scripts/doctor.sh" --user
+  assert_contains "$OUT" "core/brain.md"
+}
+
+test_doctor_sees_crlf_duplicate_block() {
+  local d; d="$(installed_project)"
+  sed -n '/ai-workflow:begin/,/ai-workflow:end/p' "$d/CLAUDE.md" | sed 's/$/'"$(printf '\r')"'/' >> "$d/CLAUDE.md"
+  HOME="$d/home" assert_exit 1 "$ROOT/scripts/doctor.sh" --project "$d"
+}

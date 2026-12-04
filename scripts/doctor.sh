@@ -10,7 +10,7 @@ CLONE="$(cd "$(dirname "$0")/.." && pwd)"
 PROJECT="$PWD" TARGET=project
 while [ $# -gt 0 ]; do
   case "$1" in
-    --project) PROJECT="${2:-}"; shift 2 ;;
+    --project) [ $# -ge 2 ] || { echo "usage: doctor.sh [--project <dir> | --user]" >&2; exit 2; }; PROJECT="$2"; shift 2 ;;
     --user) TARGET=user; shift ;;
     *) echo "usage: doctor.sh [--project <dir> | --user]" >&2; exit 2 ;;
   esac
@@ -61,9 +61,17 @@ INSTR="$(instructions_file "$TOOL" "$TARGET" "$BASE")"
 if [ ! -f "$INSTR" ]; then
   say FAIL "marked block: $INSTR is missing"
 else
-  nb="$(grep -c '^<!-- ai-workflow:begin -->$' "$INSTR")" ne="$(grep -c '^<!-- ai-workflow:end -->$' "$INSTR")"
+  nb="$(grep -cE "$BEGIN_RE" "$INSTR")" ne="$(grep -cE "$END_RE" "$INSTR")"
   if [ "$nb" = 1 ] && [ "$ne" = 1 ]; then say ok "marked block present once in $(basename "$INSTR")"
   else say FAIL "marked block found $nb begin and $ne end markers in $INSTR; expected one of each"; fi
+  # Every file the block loads or names exists: an @-import that dangles fails silently.
+  ibad=0 itotal=0
+  while IFS= read -r ref; do
+    [ -n "$ref" ] || continue
+    itotal=$((itotal + 1))
+    [ -f "$(resolve "$ref")" ] || { say FAIL "the block points at a missing $ref"; ibad=1; }
+  done < <(block_of "$INSTR" | sed -n -E -e 's/^@(.+)$/\1/p' -e 's/^- (.*: )?`([^`]+\/core\/[^`]+)`$/\2/p')
+  [ "$ibad" -eq 1 ] || say ok "$itotal files the block loads or names exist"
 fi
 
 # Third-party skills at their pinned versions (Claude Code only).

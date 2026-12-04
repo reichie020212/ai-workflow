@@ -147,3 +147,61 @@ test_reinstall_block_on_first_line_is_quiet() {
   assert_not_contains "$OUT" "illegal"
   assert_not_contains "$OUT" "invalid"
 }
+
+test_plan_shows_diff_of_changed_existing_file() {
+  local d; d="$(proj)"
+  printf 'my rules\n' > "$d/CLAUDE.md"
+  HOME="$d/home" assert_exit 0 "$INSTALL" --kit developer --tool claude-code --project "$d" --dry-run
+  assert_contains "$OUT" "+<!-- ai-workflow:begin -->"
+}
+
+test_crlf_instructions_file_keeps_one_block() {
+  local d; d="$(proj)"
+  HOME="$d/home" assert_exit 0 "$INSTALL" --kit developer --tool claude-code --project "$d" --yes
+  sed 's/$/'"$(printf '\r')"'/' "$d/CLAUDE.md" > "$d/crlf" && mv "$d/crlf" "$d/CLAUDE.md"
+  HOME="$d/home" assert_exit 0 "$INSTALL" --kit developer --tool claude-code --project "$d" --yes
+  assert_eq "$(grep -c 'ai-workflow:begin' "$d/CLAUDE.md")" "1"
+}
+
+test_edit_inside_block_stops_install() {
+  local d; d="$(proj)"
+  HOME="$d/home" assert_exit 0 "$INSTALL" --kit developer --tool copy --project "$d" --yes
+  awk '{print} /ai-workflow:begin/ {print "MY TEAM RULE"}' "$d/AGENTS.md" > "$d/x" && mv "$d/x" "$d/AGENTS.md"
+  cp "$d/AGENTS.md" "$d/edited"
+  HOME="$d/home" assert_exit 1 "$INSTALL" --update --project "$d" --yes
+  assert_contains "$OUT" "MY TEAM RULE"
+  assert_file_eq "$d/AGENTS.md" "$d/edited"
+}
+
+test_missing_option_value_does_not_hang() {
+  local d; d="$(proj)"
+  HOME="$d/home" assert_exit 2 "$INSTALL" --kit developer --tool
+  assert_exit 2 "$ROOT/scripts/doctor.sh" --project
+}
+
+test_edit_stop_diff_shows_the_users_change_as_added() {
+  local d; d="$(proj)"
+  HOME="$d/home" assert_exit 0 "$INSTALL" --kit developer --tool claude-code --project "$d" --yes
+  printf 'my local edit\n' >> "$d/.ai-workflow/core/brain.md"
+  HOME="$d/home" assert_exit 1 "$INSTALL" --update --project "$d" --yes
+  assert_contains "$OUT" "+my local edit"
+}
+
+test_lock_repo_has_no_credentials_or_local_path() {
+  local d c; d="$(proj)"; c="$d/clone"
+  copy_clone "$c"
+  git -C "$c" remote add origin "https://user:secret@""example.com/org/ai-workflow.git"
+  HOME="$d/home" assert_exit 0 "$c/scripts/install.sh" --kit developer --tool claude-code --project "$d" --yes
+  assert_contains "$(cat "$d/.ai-workflow/installed.lock")" "repo=https://example.com/org/ai-workflow.git"
+  git -C "$c" remote remove origin
+  rm -rf "$d/.ai-workflow" "$d/.claude" "$d/CLAUDE.md"
+  HOME="$d/home" assert_exit 0 "$c/scripts/install.sh" --kit developer --tool claude-code --project "$d" --yes
+  assert_contains "$(cat "$d/.ai-workflow/installed.lock")" "repo=unknown"
+}
+
+test_user_install_refuses_clone_path_with_space_for_imports() {
+  local d c; d="$(proj)"; c="$d/my clone"
+  copy_clone "$c"
+  HOME="$d/home" assert_exit 2 "$c/scripts/install.sh" --kit developer --tool claude-code --target user
+  assert_contains "$OUT" "space"
+}

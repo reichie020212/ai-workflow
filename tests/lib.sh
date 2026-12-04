@@ -35,3 +35,10 @@ make_tmp() {
   mkdir "$base/with space"
   printf '%s\n' "$base/with space"
 }
+
+# copy_clone <dest>: a copy of this working tree (uncommitted changes included)
+# standing in for a user's clone, with no remote.
+copy_clone() {
+  cp -R "$ROOT" "$1" || { echo "    copy failed"; exit 1; }
+  git -C "$1" remote remove origin 2>/dev/null || true
+}

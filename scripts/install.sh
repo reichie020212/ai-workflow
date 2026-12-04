@@ -23,10 +23,10 @@ usage() { sed -n '4,5p' "$0" | sed 's/^# *//' >&2; exit 2; }
 KIT="" TOOL="" TARGET="" PROJECT="$PWD" DRY=0 YES=0 UPDATE=0
 while [ $# -gt 0 ]; do
   case "$1" in
-    --kit) KIT="${2:-}"; shift 2 ;;
-    --tool) TOOL="${2:-}"; shift 2 ;;
-    --target) TARGET="${2:-}"; shift 2 ;;
-    --project) PROJECT="${2:-}"; shift 2 ;;
+    --kit) [ $# -ge 2 ] || usage; KIT="$2"; shift 2 ;;
+    --tool) [ $# -ge 2 ] || usage; TOOL="$2"; shift 2 ;;
+    --target) [ $# -ge 2 ] || usage; TARGET="$2"; shift 2 ;;
+    --project) [ $# -ge 2 ] || usage; PROJECT="$2"; shift 2 ;;
     --dry-run) DRY=1; shift ;;
     --yes) YES=1; shift ;;
     --update) UPDATE=1; shift ;;
@@ -53,6 +53,11 @@ KITFILE="$CLONE/kits/$KIT.md"
 case "$TOOL" in claude-code|codex|gemini|copy) ;; *) echo "unknown tool '$TOOL'" >&2; exit 2 ;; esac
 case "$TARGET" in project|user) ;; *) echo "unknown target '$TARGET'" >&2; exit 2 ;; esac
 [ "$TARGET:$TOOL" != "user:copy" ] || { echo "copy mode installs into a project only" >&2; exit 2; }
+case "$TARGET:$TOOL:$CLONE" in
+  user:claude-code:*" "*|user:gemini:*" "*)
+    echo "the clone path '$CLONE' contains a space, which an @-import can't load; clone the repo to a path without spaces (for example ~/.ai-workflow)" >&2
+    exit 2 ;;
+esac
 
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 if [ "$TARGET" = project ]; then
@@ -139,8 +144,8 @@ sed -n '/^<!-- ai-workflow:begin -->$/,/^<!-- ai-workflow:end -->$/p' "$TMPL" |
 
 next_slot; s="$SLOT"
 if [ -f "$INSTR" ]; then
-  b="$(grep -n '^<!-- ai-workflow:begin -->$' "$INSTR" | cut -d: -f1)"
-  e="$(grep -n '^<!-- ai-workflow:end -->$' "$INSTR" | cut -d: -f1)"
+  b="$(grep -nE "$BEGIN_RE" "$INSTR" | cut -d: -f1)"
+  e="$(grep -nE "$END_RE" "$INSTR" | cut -d: -f1)"
   if [ -z "$b" ] && [ -z "$e" ]; then
     cat "$INSTR" > "$s"
     [ ! -s "$INSTR" ] || [ "$(tail -c 1 "$INSTR" | od -An -c | tr -d ' ')" = '\n' ] || printf '\n' >> "$s"
@@ -160,10 +165,11 @@ stage "$s" "$INSTR"
 # 4. The lock, hashing every file the installer owns (not the instructions file).
 next_slot; LOCKSTAGE="$SLOT"
 {
-  printf 'repo=%s\n' "$(git -C "$CLONE" remote get-url origin 2>/dev/null || echo "$CLONE")"
+  printf 'repo=%s\n' "$(safe_repo_url "$CLONE")"
   printf 'commit=%s\n' "$(git -C "$CLONE" rev-parse HEAD 2>/dev/null || echo unknown)"
   printf 'kit=%s\ntool=%s\ntarget=%s\nmode=%s\nroot=%s\n' "$KIT" "$TOOL" "$TARGET" "$MODE" "$ROOTREF"
   printf 'installed_at=%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  printf 'block sha256=%s\n' "$(sha256 "$BLOCK")"
   while IFS="$(printf '\t')" read -r src dest; do
     [ "$dest" = "$INSTR" ] && continue
     printf 'file=%s sha256=%s\n' "$(rel "$dest")" "$(sha256 "$src")"
@@ -180,9 +186,25 @@ if [ -f "$LOCK" ]; then
     [ "$(sha256 "$abs")" = "$hash" ] && continue
     edited=1
     echo "edited since the last install: $path"
-    new="$(awk -F '\t' -v d="$abs" '$2 == d {print $1; exit}' "$MANIFEST")"
-    if [ -n "$new" ]; then diff -u "$new" "$abs" | sed '1,2d'; else sed 's/^/  /' "$abs"; fi
+    # Diff against the version that was installed when the clone still has it,
+    # so only the user's own change shows; else against the new version.
+    was="$STAGE/was"; prev_commit="$(lock_value "$LOCK" commit)"
+    case "$path" in
+      .ai-workflow/*) git -C "$CLONE" show "$prev_commit:${path#.ai-workflow/}" > "$was" 2>/dev/null || : > "$was" ;;
+      *) : > "$was" ;;
+    esac
+    if [ ! -s "$was" ]; then awk -F '\t' -v d="$abs" '$2 == d {print $1; exit}' "$MANIFEST" | xargs -I{} cp {} "$was" 2>/dev/null; fi
+    if [ -s "$was" ]; then diff -u "$was" "$abs" | sed '1,2d'; else sed 's/^/  /' "$abs"; fi
   done < <(lock_files "$LOCK")
+  old_block="$(awk 'index($0, "block sha256=") == 1 {print substr($0, 14); exit}' "$LOCK")"
+  if [ -n "$old_block" ] && [ -f "$INSTR" ] && grep -qE "$BEGIN_RE" "$INSTR"; then
+    block_of "$INSTR" > "$STAGE/cur-block"
+    if [ "$(sha256 "$STAGE/cur-block")" != "$old_block" ]; then
+      edited=1
+      echo "edited since the last install: the ai-workflow block in $(rel "$INSTR")"
+      diff -u "$BLOCK" "$STAGE/cur-block" | sed '1,2d'
+    fi
+  fi
   if [ "$edited" -eq 1 ]; then
     echo "Stopped: nothing was changed. Move your edits into a *.local.md add-on in $ADDON, or restore the files, then run this again." >&2
     exit 1
@@ -196,7 +218,9 @@ changes=0
 while IFS="$(printf '\t')" read -r src dest; do
   if [ ! -f "$dest" ]; then echo "  create   $(rel "$dest")"; changes=1
   elif [ "$dest" = "$LOCK" ]; then echo "  replace  $(rel "$dest")"
-  elif ! cmp -s "$src" "$dest"; then echo "  replace  $(rel "$dest")"; changes=1
+  elif ! cmp -s "$src" "$dest"; then
+    echo "  replace  $(rel "$dest")"; changes=1
+    diff -u "$dest" "$src" | sed -e '1,2d' -e 's/^/      /'
   else echo "  same     $(rel "$dest")"; fi
 done < "$MANIFEST"
 if [ -f "$LOCK" ]; then

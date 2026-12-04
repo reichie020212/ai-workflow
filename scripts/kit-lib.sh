@@ -40,3 +40,24 @@ instructions_file() { # instructions_file <tool> <target> <project>: the file th
 }
 
 user_config_dir() { echo "$HOME/.config/ai-workflow"; }
+
+# The block markers, also when an editor saved the file with Windows line endings.
+CR="$(printf '\r')"
+# shellcheck disable=SC2034 # used by the scripts that source this file
+BEGIN_RE="^<!-- ai-workflow:begin -->${CR}?\$"
+# shellcheck disable=SC2034
+END_RE="^<!-- ai-workflow:end -->${CR}?\$"
+
+block_of() { # block_of <file>: the marked block, markers included, line endings normalised
+  tr -d '\r' < "$1" | sed -n '/^<!-- ai-workflow:begin -->$/,/^<!-- ai-workflow:end -->$/p'
+}
+
+safe_repo_url() { # safe_repo_url <clone>: the origin URL without credentials, or "unknown"
+  local url
+  url="$(git -C "$1" remote get-url origin 2>/dev/null)" || { echo unknown; return; }
+  case "$url" in
+    *://*) printf '%s\n' "$url" | sed -E 's#^([A-Za-z][A-Za-z0-9+.-]*://)[^/@]*@#\1#' ;;
+    *@*:*) printf '%s\n' "$url" ;;
+    *) echo unknown ;;
+  esac
+}
