@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Block a push unless the whole history is clean and the tests pass.
+ROOT="$(git rev-parse --show-toplevel)"
+"$ROOT/scripts/check-private.sh" --history && bash "$ROOT/tests/run.sh"

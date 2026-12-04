@@ -1,0 +1,24 @@
+# Private terms that must never reach this public repo. Copy this file to
+# ~/.config/ai-workflow/denylist (or point $AI_WORKFLOW_DENYLIST at it) and
+# replace the samples with your own. Keep the real list out of the repo:
+# the list itself is private.
+#
+# One extended regular expression per line, matched case-insensitively.
+# Use \b around short words so they don't match inside longer ones.
+
+# Your client's and employer's names and abbreviations
+acme-corp
+\bacme\b
+
+# People: teammates' names and logins
+\bjane\b
+jane-doe-gh
+
+# Internal hostnames and domains
+internal\.acme\.example
+
+# Chat IDs, e.g. Slack user and channel IDs
+\b[UC]0[A-Z0-9]{8,}\b
+
+# Repo and product names that identify the client
+acme-internal-

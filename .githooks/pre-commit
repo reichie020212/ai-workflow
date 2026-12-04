@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+# Block a commit that adds private content or breaks the repo's lint rules.
+ROOT="$(git rev-parse --show-toplevel)"
+"$ROOT/scripts/check-private.sh" --staged && "$ROOT/scripts/lint.sh"
