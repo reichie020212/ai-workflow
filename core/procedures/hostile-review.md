@@ -12,7 +12,7 @@ A review that starts from "this looks fine" finds nothing. This one starts from 
 
 ## When to use
 
-Only for **your own work**: a pull request whose author is your login (from your profile), your uncommitted or unpushed changes, a local branch, or the review step of `ship`. Uncommitted work has no author yet, so it is yours by definition.
+Only for **your own work**: a pull request whose author is your login (from your profile), your uncommitted or unpushed changes, a local branch, or the review step of [ship](ship.md). Uncommitted work has no author yet, so it is yours by definition.
 
 **Why only your own:** this review costs several times a standard one (parallel finder passes, a refute pass, a check of every claim). It is worth that where you are the last line of defence before merge and self-review bias is strongest. On a teammate's pull request the author is still accountable and another person reviews it, so the extra passes mostly buy tokens.
 
@@ -135,7 +135,7 @@ A plain comment carries no verdict: the pull request still shows as un-reviewed.
 
 ### Round 2 and later (re-review)
 
-`ship` loops review and fixes until a round has no blocking findings, for at most 3 rounds. From round 2, you are given the round number, the head the previous round reviewed (`<prev-head>`), the current head, the previous review and the reply to each finding. The question becomes: are the findings really fixed, and did the fixes break anything? Fixes written to answer a review get the least scrutiny of any code, so here they get the most.
+[ship](ship.md) loops review and fixes until a round has no blocking findings, for at most 3 rounds. From round 2, you are given the round number, the head the previous round reviewed (`<prev-head>`), the current head, the previous review and the reply to each finding. The question becomes: are the findings really fixed, and did the fixes break anything? Fixes written to answer a review get the least scrutiny of any code, so here they get the most.
 
 1. **Verify every previous finding at the current head:**
    - fixed: cite the commit and the line, and confirm the test the reply names would fail without it;

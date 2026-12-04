@@ -12,7 +12,7 @@ Applying review comments is where pull requests break. The work feels like tidyi
 
 ## When to use
 
-Whenever you apply review feedback to a pull request: from a teammate, a bot, inline threads, or the review loop inside `ship`.
+Whenever you apply review feedback to a pull request: from a teammate, a bot, inline threads, or the review loop inside [ship](ship.md).
 
 ## The one rule
 
@@ -120,7 +120,7 @@ Fixes written to answer a review get the least scrutiny of any code, yet a teamm
 When the pull request is **yours** and this round's fixes changed code, tests, data or config, run one independent review round on the fixes before telling the reviewer you're done:
 
 - a **fresh** context runs [hostile-review](hostile-review.md) in re-review mode against `<head the reviewer saw>..<new head>`, with the reviewer's points and your replies in its brief;
-- loop as `ship` does: stop at a round with no blocking findings, skip a round that changed only prose, at most 3 rounds, then the user decides;
+- loop as [ship](ship.md) does: stop at a round with no blocking findings, skip a round that changed only prose, at most 3 rounds, then the user decides;
 - reply to the reviewer (step 8) afterwards, so they re-review code that has already survived it.
 
 Skip this on a teammate's pull request: the author owns it.

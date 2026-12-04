@@ -14,7 +14,7 @@ Unit tests set fields directly and call methods with the right arguments. A pers
 
 - The change touches something a person sees or uses: a page, form, list, dialog, button, menu, report or email.
 - The user asks for a browser test, an end-to-end check or a test report.
-- The UI step of `ship`, when the diff reaches the interface.
+- The UI step of [ship](ship.md), when the diff reaches the interface.
 
 Don't run it for changes with no visible surface, and don't start a browser on your own for a generic "test this": ask whether a browser check is wanted.
 
@@ -88,7 +88,7 @@ Before you hand it over, check that:
 
 ### 5. Report, don't fix
 
-This procedure tests. If it finds a bug, the report says so and the fix goes through the normal change process. Inside `ship`, a failure goes back to the implementation step.
+This procedure tests. If it finds a bug, the report says so and the fix goes through the normal change process. Inside [ship](ship.md), a failure goes back to the implementation step.
 
 ## Local add-on
 
