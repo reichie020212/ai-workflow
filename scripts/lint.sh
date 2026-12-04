@@ -40,6 +40,19 @@ rule_shellcheck() {
   [ "${#files[@]}" -eq 0 ] || shellcheck -S warning "${files[@]}"
 }
 
+# entry-pointer: every file an agent may open first sends it to ADOPT.md.
+POINTER='> **AI agents:** to set this workflow up in your current project, follow [ADOPT.md]() step by step. Ask before changing anything.'
+rule_entry_pointer() {
+  local bad=0 f line
+  for f in "$ROOT/README.md" "$ROOT/AGENTS.md" "$ROOT"/adapters/*/*.tmpl; do
+    [ -f "$f" ] || continue
+    line="$(grep -vE '^[[:space:]]*(#|$)' "$f" | head -1 | sed -E 's/\[ADOPT\.md\]\([^)]*\)/[ADOPT.md]()/')"
+    if [ "$line" != "$POINTER" ]; then echo "${f#"$ROOT"/}: first line is not the ADOPT.md pointer"; bad=1; fi
+  done
+  [ "$bad" -eq 0 ]
+}
+
 lint_check portable-shell "use flags that behave the same on macOS and Linux" rule_portable_shell
+lint_check entry-pointer "entry points must open with the ADOPT.md pointer line" rule_entry_pointer
 lint_check shellcheck "shellcheck warnings" rule_shellcheck
 exit "$rc"
