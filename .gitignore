@@ -1,0 +1,4 @@
+.superpowers/
+.ai-workflow-backup/
+*.local.md
+.DS_Store
