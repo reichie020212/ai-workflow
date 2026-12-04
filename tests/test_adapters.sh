@@ -78,3 +78,4 @@ test_templates_exist_with_block() {
     assert_eq "$(grep -c '^<!-- ai-workflow:end -->$' "$t")" "1"
   done
 }
+

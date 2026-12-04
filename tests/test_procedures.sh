@@ -61,7 +61,7 @@ test_subagent_procedures_have_fallback() {
 
 test_developer_procedures_present() {
   local p missing=""
-  for p in hostile-review address-review interview analyze expert-review handoff ui-check ticket-gap-analysis adr-create adr-sync ship; do
+  for p in hostile-review answer-review interview analyze expert-review handoff ui-check ticket-gap-analysis adr-create adr-sync ship; do
     [ -f "core/procedures/$p.md" ] || missing="$missing $p"
   done
   [ -z "$missing" ] || { echo "    missing:$missing"; exit 1; }

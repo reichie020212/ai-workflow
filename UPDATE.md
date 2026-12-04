@@ -3,7 +3,7 @@
 Your user asked you to update an existing install. Show what changed and apply it only on a yes.
 
 1. **Read the install.** Open `.ai-workflow/installed.lock` in the project (or `~/.config/ai-workflow/installed.lock` for a user install). It records the repo, the commit, the kit, the tool, the target and the mode.
-2. **Get the new version** with `git -C <clone> pull`.
+2. **Get the new version.** `<clone>` is a local clone of the repo: the one used to install, if the user knows where it is, else clone the `repo` URL from the lock to a place the user agrees to. Then `git -C <clone> pull`.
 3. **Show what changed:**
    - `git -C <clone> log --oneline <commit>..HEAD -- core kits adapters`;
    - the entries in `<clone>/CHANGELOG.md` added since then.

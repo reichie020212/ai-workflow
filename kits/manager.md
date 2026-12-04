@@ -17,4 +17,4 @@ This kit is an outline. Installing it today gives you the brain and the workflow
 - an approval board: a page where each outgoing message waits for a tap before it is sent;
 - rules for messages sent in your name, and a shared-document review procedure.
 
-Until then, the [developer kit](developer.md) is the complete one.
+Until then, the developer kit (`kits/developer.md` in the repository) is the complete one.

@@ -15,4 +15,4 @@ This kit is an outline. Installing it today gives you the brain and the workflow
 - safety guards for commands that are hard to undo;
 - runbook-style procedures for deploys and incidents.
 
-Until then, the [developer kit](developer.md) is the complete one.
+Until then, the developer kit (`kits/developer.md` in the repository) is the complete one.

@@ -1,5 +1,5 @@
 ---
-name: address-review
+name: answer-review
 description: Apply code-review feedback to a pull request (a teammate's review, a bot's comments, inline threads, or the review step inside ship) without leaving the pull request more broken than before. Records a failure baseline first, judges each comment before touching code, re-runs the same suites and requires the failing set to be a subset of the baseline, and counts "done" only when CI is green. Triggers - "address the review", "address the comments", "apply the review feedback", "the reviewer said", "fix the review findings", a pasted review or comment link.
 kit: developer
 needs: [subagent, shell, gh]
@@ -123,7 +123,7 @@ When the pull request is **yours** and this round's fixes changed code, tests, d
 - loop as [ship](ship.md) does: stop at a round with no blocking findings, skip a round that changed only prose, at most 3 rounds, then the user decides;
 - reply to the reviewer (step 8) afterwards, so they re-review code that has already survived it.
 
-Skip this on a teammate's pull request: the author owns it.
+Skip this on a teammate's pull request: the author owns it. Skip it too when [ship](ship.md) called this procedure: ship's review loop (its steps 8 and 10) runs that round, and running it here as well would review the same fixes twice.
 
 ### 8. Reply to every thread, including the ones you didn't act on
 
@@ -154,8 +154,8 @@ If you couldn't verify something, say which and why.
 
 ## Without subagents
 
-Step 7b needs a context that didn't write the fixes. If your tool has no subagents, stop after step 7 and give the user a ready-to-paste prompt for a fresh session: "Re-review pull request <n> from <head the reviewer saw> to <new head> with core/procedures/hostile-review.md, re-review mode; the reviewer's points and my replies are: <list>." Never review the fixes in this context.
+Step 7b needs a context that didn't write the fixes. If your tool has no subagents, stop after step 7 and give the user a ready-to-paste prompt for a fresh session, then come back for step 8 once that review is in: "Re-review pull request <n> from <head the reviewer saw> to <new head> with core/procedures/hostile-review.md, re-review mode; the reviewer's points and my replies are: <list>." Never review the fixes in this context.
 
 ## Local add-on
 
-If `address-review.local.md` exists in the local add-on folder, follow it after these steps.
+If `answer-review.local.md` exists in the local add-on folder, follow it after these steps.

@@ -1,10 +1,10 @@
 ---
 kit: developer
 core: [core/brain.md, core/workflow.md]
-procedures: [ship, hostile-review, address-review, interview, analyze, expert-review, handoff, ui-check, ticket-gap-analysis, adr-create, adr-sync]
+procedures: [ship, hostile-review, answer-review, interview, analyze, expert-review, handoff, ui-check, ticket-gap-analysis, adr-create, adr-sync]
 third_party:
   - {name: superpowers, version: "7.0.2", source: "claude-plugins-official", used_by: [ship, interview]}
-  - {name: antislop, version: "3.2.21", source: "anti-slop", used_by: [ship, hostile-review, address-review, interview]}
+  - {name: antislop, version: "3.2.21", source: "anti-slop", used_by: [ship, hostile-review, answer-review, interview]}
   - {name: code-review, version: "1.0.1", source: "claude-plugins-official", used_by: [standard review fallback]}
 ---
 
@@ -21,7 +21,7 @@ For anyone who changes code with an AI agent. It covers a change from the first 
   |---|---|
   | [ship](../core/procedures/ship.md) | take a change from branch to a ready pull request, and later to merge |
   | [hostile-review](../core/procedures/hostile-review.md) | review your own work as if it were broken |
-  | [address-review](../core/procedures/address-review.md) | apply review feedback without regressing anything |
+  | [answer-review](../core/procedures/answer-review.md) | apply review feedback without regressing anything |
   | [interview](../core/procedures/interview.md) | turn a rough spec into one ready to build |
   | [analyze](../core/procedures/analyze.md) | understand a problem before acting on it |
   | [expert-review](../core/procedures/expert-review.md) | look at a change from several specialist angles |
@@ -43,4 +43,4 @@ Pinned in the front matter above. The installer lists them and never installs th
 
 ## Install
 
-See [ADOPT.md](../ADOPT.md). In short: `scripts/install.sh --kit developer --tool <your tool> --project <dir>`, read the plan, then run it again with `--yes`.
+See `ADOPT.md` at the root of the ai-workflow repository. In short: `scripts/install.sh --kit developer --tool <your tool> --project <dir>`, read the plan, then run it again with `--yes`.

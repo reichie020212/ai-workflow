@@ -12,7 +12,7 @@ A review that starts from "this looks fine" finds nothing. This one starts from 
 
 ## When to use
 
-Only for **your own work**: a pull request whose author is your login (from your profile), your uncommitted or unpushed changes, a local branch, or the review step of [ship](ship.md). Uncommitted work has no author yet, so it is yours by definition.
+Only for **your own work**: a pull request whose author is your login (`gh api user --jq .login`), your uncommitted or unpushed changes, a local branch, or the review step of [ship](ship.md). Uncommitted work has no author yet, so it is yours by definition.
 
 **Why only your own:** this review costs several times a standard one (parallel finder passes, a refute pass, a check of every claim). It is worth that where you are the last line of defence before merge and self-review bias is strongest. On a teammate's pull request the author is still accountable and another person reviews it, so the extra passes mostly buy tokens.
 

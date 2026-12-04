@@ -8,7 +8,7 @@ command: true
 
 # Ship a change
 
-This procedure runs the delivery of a change from end to end. It does not reimplement review, review answering or browser checks: it calls [hostile-review](hostile-review.md), [address-review](address-review.md) and [ui-check](ui-check.md), and it defers to the project's own git rules and test commands.
+This procedure runs the delivery of a change from end to end. It does not reimplement review, review answering or browser checks: it calls [hostile-review](hostile-review.md), [answer-review](answer-review.md) and [ui-check](ui-check.md), and it defers to the project's own git rules and test commands.
 
 ## When to use
 
@@ -108,7 +108,7 @@ The review is always [hostile-review](hostile-review.md): ship only ever reviews
 
 ### 7. Address the review
 
-Follow [address-review](address-review.md). In short: take a failure baseline by test name before touching code, judge every finding against the code at head before fixing any, state each fix's blast radius and re-run the union, commit one concern at a time, never make a test pass by making it test less, re-check anything whose baseline moves (versions, upgrade-only data), push, wait for CI, reply to every thread, and run the claims check on every reply.
+Follow [answer-review](answer-review.md). In short: take a failure baseline by test name before touching code, judge every finding against the code at head before fixing any, state each fix's blast radius and re-run the union, commit one concern at a time, never make a test pass by making it test less, re-check anything whose baseline moves (versions, upgrade-only data), push, wait for CI, reply to every thread, and run the claims check on every reply.
 
 ### 8. The review loop
 
@@ -126,7 +126,7 @@ A draft never reaches anyone's review queue, so the work looks delivered while n
 
 All of these hold first. A failing one isn't where the run ends: go back, fix it (red tests or CI count as a review finding), push and return.
 
-- the full suite passed for every affected module, re-run after any code change in step 7, with the failing set a subset of step 7's baseline;
+- the full suite passed for every affected module in step 3; if step 7 changed code it was re-run, and anything failing then was already failing at step 7's baseline (and is named as such);
 - every fix is pushed, not just committed;
 - the review loop has exited (no blocking findings, or the cap with the open findings posted);
 - the UI check passed at the current head, or the body says why it didn't apply or couldn't run;
@@ -146,7 +146,7 @@ Report the pull request number, its link and that it is out of draft. That ends 
 
 A teammate's review can drive the largest change a pull request gets after it is ready, and none of steps 6 to 9 sees it.
 
-1. Address it with [address-review](address-review.md), as in step 7.
+1. Address it with [answer-review](answer-review.md), as in step 7.
 2. **If the fixes changed code, tests, data or config,** run one review round on them before telling the teammate it's done: step 6 in re-review mode, in a fresh subagent, over `<head the teammate reviewed>..<new head>`, with the teammate's points and your replies in the brief. The loop rules apply, counted separately for each teammate review. Re-run the UI check first if the fixes touched the UI.
 3. The pull request stays ready. Reply to the teammate after the round exits, so they re-review code that has already survived it.
 

@@ -4,6 +4,10 @@ An agent starts every session knowing nothing about your project beyond what its
 
 Any notes app works (Obsidian, a folder of Markdown files, a wiki), as long as the agent can read and write plain text there.
 
+## Where the notes are
+
+The instructions file (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`) holds a line starting `Project notes:` with their path or link. If it has none, ask the user once and add that line outside the ai-workflow block.
+
 ## The notes
 
 **Per project**, one folder with five notes:

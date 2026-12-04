@@ -67,7 +67,7 @@ Write it **as if nothing has been built**: a product manager filing a request fr
 - <Constraint or prior decision to honour>
 ```
 
-Title it like a request ("Families affected by a disaster should be exempt from attendance rules for that period"), not like a commit subject. Create it with `gh issue create --title "<title>" --body-file <file>` and keep the issue number.
+Title it like a request ("Users can export a saved report as a spreadsheet"), not like a commit subject. Create it with `gh issue create --title "<title>" --body-file <file>` and keep the issue number.
 
 ### 4. Open the pull request, in the developer's voice
 

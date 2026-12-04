@@ -11,7 +11,7 @@ This repo is the single, generic source. The author's own machines install from 
 ## Done means
 
 1. **Any AI or model can use it.** The core is plain Markdown. Tools with imports, skills or commands get thin adapters on top; a tool with none of those gets copy mode, where the kit's text is placed inside the one instructions file it reads.
-2. **Any role can use it:** developer, manager, devops, and a minimal kit for everyone else.
+2. **Any role can use it:** developer, manager, devops, and a minimal kit for everyone else. In this first version the developer kit is complete and the other three are outlines in progress.
 3. **An AI that reads the repo knows how to adopt it into its current project.** Every entry point opens with a pointer to [ADOPT.md](../ADOPT.md). By default it installs into the current project, merging with what is there and showing a diff first.
 
 ## Layers

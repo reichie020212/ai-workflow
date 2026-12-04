@@ -27,6 +27,8 @@ If `.ai-workflow/installed.lock` already exists in the project, this is an updat
   | Gemini CLI | `gemini` |
   | anything else, or no shell access | `copy` |
 
+  `copy` puts the full text of the kit (about 80 KB for the developer kit) into one instructions file, which the tool then loads in every session. Prefer a tool-specific mode when one fits.
+
 - **The project:** the current working directory, or its git root.
 - **What already exists there:**
   - `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`;
@@ -75,17 +77,18 @@ Run `<clone>/scripts/doctor.sh --project "<project dir>"` (or `--user`). Report 
 
 ## 8. Set up the brain and local add-ons
 
-- **The brain:** offer to create the notes described in [core/brain.md](core/brain.md) in the user's notes app, from `profiles/template/`.
+- **The brain:** offer to create the notes described in [core/brain.md](core/brain.md) in the user's notes app, from `profiles/template/`. Then record where they are: add a line `Project notes: <path or link>` to the instructions file, **outside** the marked block (the installer rewrites everything inside it). Later sessions find the notes through that line.
 - **Local add-ons:** explain them in one line. Steps that belong only to this user or this project (a report to a manager session, a test-database clean-up, a commit email) go in `<procedure>.local.md`:
   - in `.ai-workflow.local/` (project install);
   - or in `~/.config/ai-workflow/local/` (user install).
 
   Each procedure follows its add-on after its own steps.
+- **Git:** offer to add `.ai-workflow-backup/` to the project's `.gitignore`, and `.ai-workflow.local/` too when the add-ons are personal rather than shared with the team.
 
 ## 9. Finish
 
 Tell the user, in a few lines:
 - what was installed and where;
-- how to use it (for Claude Code: `/ship`, `/hostile-review`, `/interview`, `/address-review`);
+- how to use it (for Claude Code: `/ship`, `/hostile-review`, `/interview`, `/answer-review`);
 - that "update my workflow from <repo>" runs [UPDATE.md](UPDATE.md);
 - how to remove it: delete the marked block and `.ai-workflow/`, or restore the backup.

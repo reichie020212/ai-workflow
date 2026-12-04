@@ -4,7 +4,7 @@
 
 A way of working with AI coding agents, written down so any agent can follow it.
 
-It is built from a few weeks of daily use on a real team project and four days of deliberate testing. It works with Claude Code, Codex, Gemini or any model that can read files, and it covers developers, managers and DevOps.
+It is built from a few weeks of daily use on a real team project and four days of deliberate testing. It works with Claude Code, Codex, Gemini or any model that can read files. The developer kit is complete; kits for managers, DevOps and roles that don't write code are outlined and in progress.
 
 ## Set it up
 

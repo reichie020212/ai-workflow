@@ -15,4 +15,4 @@ This kit is an outline. Installing it today gives you the brain and the workflow
 - git and pull request basics for reading and commenting on work;
 - the handoff procedure, for filing issues an engineer can act on.
 
-Until then, the [developer kit](developer.md) is the complete one.
+Until then, the developer kit (`kits/developer.md` in the repository) is the complete one.
