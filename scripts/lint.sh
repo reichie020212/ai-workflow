@@ -52,7 +52,22 @@ rule_entry_pointer() {
   [ "$bad" -eq 0 ]
 }
 
+# links-resolve: relative Markdown links point at files that exist.
+rule_links_resolve() {
+  local bad=0 f dir target
+  while IFS= read -r f; do
+    dir="$(dirname "$f")"
+    while IFS= read -r target; do
+      case "$target" in ''|http://*|https://*|mailto:*|'#'*) continue ;; esac
+      target="${target%%#*}"
+      [ -e "$dir/$target" ] || { echo "${f#"$ROOT"/}: broken link $target"; bad=1; }
+    done < <(grep -oE '\]\([^)[:space:]]*\)' "$f" | sed -E 's/^\]\(//; s/\)$//')
+  done < <(find "$ROOT" -name '*.md' -not -path '*/.git/*' -not -path '*/.superpowers/*' -not -path '*/.ai-workflow-backup/*')
+  [ "$bad" -eq 0 ]
+}
+
 lint_check portable-shell "use flags that behave the same on macOS and Linux" rule_portable_shell
 lint_check entry-pointer "entry points must open with the ADOPT.md pointer line" rule_entry_pointer
+lint_check links-resolve "relative links must resolve" rule_links_resolve
 lint_check shellcheck "shellcheck warnings" rule_shellcheck
 exit "$rc"
