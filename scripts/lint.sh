@@ -66,8 +66,37 @@ rule_links_resolve() {
   [ "$bad" -eq 0 ]
 }
 
+# procedure-shape: front matter keys, name = file name, required sections in order,
+# and a fallback for tools without subagents.
+fm_value() { # fm_value <file> <key>: value of a front-matter key
+  awk -v k="$2" 'NR==1 && $0!="---" {exit} NR>1 && $0=="---" {exit} NR>1 && index($0, k ": ")==1 {print substr($0, length(k)+3); exit}' "$1"
+}
+rule_procedure_shape() {
+  local bad=0 f name key prev pos sec
+  for f in "$ROOT"/core/procedures/*.md; do
+    [ -f "$f" ] || continue
+    name="$(basename "$f" .md)"
+    for key in name description kit needs command; do
+      [ -n "$(fm_value "$f" "$key")" ] || { echo "${f#"$ROOT"/}: front matter lacks '$key'"; bad=1; }
+    done
+    [ "$(fm_value "$f" name)" = "$name" ] || { echo "${f#"$ROOT"/}: front matter name must equal the file name '$name'"; bad=1; }
+    prev=0
+    for sec in "## When to use" "## Steps" "## Local add-on"; do
+      pos="$(grep -nxF "$sec" "$f" | head -1 | cut -d: -f1)"
+      if [ -z "$pos" ]; then echo "${f#"$ROOT"/}: missing section '$sec'"; bad=1
+      elif [ "$pos" -le "$prev" ]; then echo "${f#"$ROOT"/}: section '$sec' out of order"; bad=1
+      else prev="$pos"; fi
+    done
+    case "$(fm_value "$f" needs)" in
+      *subagent*) grep -qxF "## Without subagents" "$f" || { echo "${f#"$ROOT"/}: needs a subagent but has no '## Without subagents' section"; bad=1; } ;;
+    esac
+  done
+  [ "$bad" -eq 0 ]
+}
+
 lint_check portable-shell "use flags that behave the same on macOS and Linux" rule_portable_shell
 lint_check entry-pointer "entry points must open with the ADOPT.md pointer line" rule_entry_pointer
 lint_check links-resolve "relative links must resolve" rule_links_resolve
+lint_check procedure-shape "procedures need front matter and the standard sections" rule_procedure_shape
 lint_check shellcheck "shellcheck warnings" rule_shellcheck
 exit "$rc"
