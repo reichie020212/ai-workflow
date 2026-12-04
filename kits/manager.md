@@ -1,0 +1,20 @@
+---
+kit: manager
+status: outline
+core: [core/brain.md, core/workflow.md]
+procedures: []
+---
+
+# Manager kit (in progress)
+
+For someone who runs several AI sessions and a team's flow of work.
+
+This kit is an outline. Installing it today gives you the brain and the workflow only. What it will contain:
+
+- ticket triage: check a batch of tickets against the code, close what is done, split the rest across sessions;
+- a daily catch-up that reads team chat and email and proposes notes for approval;
+- scheduled checks (morning, inbox, approvals, evening handoff) with example schedules;
+- an approval board: a page where each outgoing message waits for a tap before it is sent;
+- rules for messages sent in your name, and a shared-document review procedure.
+
+Until then, the [developer kit](developer.md) is the complete one.
