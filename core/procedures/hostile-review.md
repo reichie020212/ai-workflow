@@ -36,6 +36,11 @@ If the author is anyone else, **stop**. Run a standard review instead and say so
 
 ### 0. Pin the tree down (first, every time)
 
+**Local mode** (a branch or uncommitted work, no pull request): skip the `gh` call below. Compare against the **local** `<base>`, the branch the merge will land in, not `origin/<base>`; skip the fetch when there is no remote.
+
+- **A branch:** the head is `git rev-parse <branch>`, the base is the branch it was cut from (ask if you can't tell), and the change is `git diff <base>...<branch>`. Read files with `git show <sha>:<path>` as below.
+- **Uncommitted work:** the change is `git diff $(git merge-base <base> HEAD)`, which includes staged and unstaged edits, plus every new file from `git ls-files --others --exclude-standard`. Read those files from the working tree: this is the one exception to the rule below, because the change exists nowhere else. Record `HEAD` and say the review covers the working tree as it was at that moment.
+
 A stale checkout is the largest source of invented findings, and the most damaging: a stale *base* makes correct work look like fiction, and nothing about such a finding looks wrong.
 
 ```bash
@@ -119,6 +124,8 @@ If the project has a review guide (a `REVIEW.md` or similar), its format wins ov
 
 ### 5. Land a verdict
 
+**Local mode:** there is nothing to post. Report the findings and the verdict to whoever asked for the review (the user, or [ship](ship.md)), with the verdict on the first line exactly as below.
+
 A plain comment carries no verdict: the pull request still shows as un-reviewed. Always submit a formal review:
 
 | Verdict | Command | When |
@@ -163,7 +170,7 @@ The bar: **would a senior engineer on this codebase change the code because of t
 
 ### Self-check before publishing
 
-- [ ] Every file read via `git show <sha>:<path>`, never the working tree.
+- [ ] Every file read via `git show <sha>:<path>`, never the working tree (except uncommitted work, step 0).
 - [ ] Head SHA stated in the review body.
 - [ ] Every finding has a failure scenario, not just a smell.
 - [ ] Every finding survived the refute pass; every unverified one is labelled `(plausible)`.

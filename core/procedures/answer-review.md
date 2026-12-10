@@ -152,9 +152,21 @@ In this order:
 
 If you couldn't verify something, say which and why.
 
+## Local mode (no pull request)
+
+When [ship](ship.md) runs in local mode, or a reviewer's report on a local branch comes back to you:
+
+- **The findings are the reviewer's report,** not pull request threads: skip the `gh` calls in steps 1 and 2.
+- **Baseline (step 1):** the starting SHA and the failing test names; there is no CI state to record.
+- **Step 2:** judge every finding as written, but there are no threads: an Unclear finding is a question for the user, replies go in the step-8 report, and an out-of-scope finding becomes an issue only where the project has a tracker (otherwise it is listed in the report).
+- **Steps 3 to 6 apply unchanged.**
+- **Step 7:** don't push unless the user wants a backup on a remote, and there is no CI to wait for. Done means the failure set at head is a subset of the baseline, and the checks in ship's local mode, item 3 (what CI would run, run locally), pass or are named as unable to run.
+- **Step 7b:** if ship called this, its loop runs the next round. Otherwise run 7b as written, with [hostile-review](hostile-review.md) in local re-review mode over `<head the reviewer saw>..<new head>`, reporting back to you.
+- **Step 8:** instead of replying on threads, put each finding with its bucket and resolution in your report back to ship or the user. Findings left open stay listed there.
+
 ## Without subagents
 
-Step 7b needs a context that didn't write the fixes. If your tool has no subagents, stop after step 7 and give the user a ready-to-paste prompt for a fresh session, then come back for step 8 once that review is in: "Re-review pull request <n> from <head the reviewer saw> to <new head> with core/procedures/hostile-review.md, re-review mode; the reviewer's points and my replies are: <list>." Never review the fixes in this context.
+Step 7b needs a context that didn't write the fixes. If your tool has no subagents, stop after step 7 and give the user a ready-to-paste prompt for a fresh session, then come back for step 8 once that review is in: "Re-review pull request <n> from <head the reviewer saw> to <new head> with core/procedures/hostile-review.md, re-review mode; the reviewer's points and my replies are: <list>." In local mode, name the branch instead: "Re-review branch <b> from <head the reviewer saw> to <new head>, base <base>, with core/procedures/hostile-review.md in local re-review mode; the reviewer's points and my replies are: <list>. Report back." Never review the fixes in this context.
 
 ## Local add-on
 

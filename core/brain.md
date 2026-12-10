@@ -20,7 +20,7 @@ The instructions file (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`) holds a line start
 | **People and channels** | who does what, how to reach them, which channel is for what |
 | **Log** | answers, test results and events, newest first, each dated with its source |
 
-**Per client**, one shared note holds what all of that client's projects share: working rules, people and their accounts, chat channels with their IDs, environments, repos and the current release. Write a shared fact there once, not in every project. A personal project needs only a single note.
+**Per client**, one shared note holds what all of that client's projects share: working rules, people and their accounts, chat channels with their IDs, environments, repos and the current release. Write a shared fact there once, not in every project. A personal project needs only a single note, with the same sections in one file (template: `profiles/template/personal-note.md` in the ai-workflow repository): how you work there (base branch, whether changes end in a pull request or a local merge, commit rules, the run and test commands), status, decisions, open items and a log. The rules below apply to it section by section.
 
 ## When to read
 
