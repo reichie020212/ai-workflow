@@ -166,7 +166,7 @@ When [ship](ship.md) runs in local mode, or a reviewer's report on a local branc
 
 ## Without subagents
 
-Step 7b needs a context that didn't write the fixes. If your tool has no subagents, stop after step 7 and give the user a ready-to-paste prompt for a fresh session, then come back for step 8 once that review is in: "Re-review pull request <n> from <head the reviewer saw> to <new head> with core/procedures/hostile-review.md, re-review mode; the reviewer's points and my replies are: <list>." In local mode, name the branch instead: "…of branch <b> from <head the reviewer saw> to <new head>, base <base>, local mode; report back." Never review the fixes in this context.
+Step 7b needs a context that didn't write the fixes. If your tool has no subagents, stop after step 7 and give the user a ready-to-paste prompt for a fresh session, then come back for step 8 once that review is in: "Re-review pull request <n> from <head the reviewer saw> to <new head> with core/procedures/hostile-review.md, re-review mode; the reviewer's points and my replies are: <list>." In local mode, name the branch instead: "Re-review branch <b> from <head the reviewer saw> to <new head>, base <base>, with core/procedures/hostile-review.md in local re-review mode; the reviewer's points and my replies are: <list>. Report back." Never review the fixes in this context.
 
 ## Local add-on
 
