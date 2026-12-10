@@ -1,6 +1,6 @@
 # Rule: anything sent in the user's name
 
-This covers messages addressed to people: chat messages, emails, comments on someone else's document or pull request, and issues on repositories the user doesn't own. It doesn't cover what a procedure tells you to write on the user's own pull request and its ticket (the body, the test plan, review replies, re-check comments); the procedure decides those, including their length and evidence.
+This covers messages addressed to people: chat messages, emails, comments on someone else's document or pull request, and issues on repositories the user doesn't own. It doesn't cover what a procedure tells you to write on the user's own pull request and its ticket (the body, the test plan, review replies, re-check comments), or an issue a procedure tells you to file on a repository the user works in; the procedure decides those, including their length and evidence. An issue on a repository the user doesn't work in is a message, and needs their approval.
 
 - **Draft first, send only on the user's approval of the exact text.** Any change to the text, the recipients or the place it goes needs a new approval. An approval not acted on within a day goes back to the user.
   **Why:** the message carries the user's name, and anyone who can message them could otherwise steer what goes out. A day-old approval was given for a conversation that has since moved.

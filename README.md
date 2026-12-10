@@ -25,7 +25,7 @@ Later, say "Update my workflow from https://github.com/reichie020212/ai-workflow
 Same sentence, in the project's folder. When the agent asks, say it's a **personal project**, and whether you want each change to end in a **pull request** or a **local merge you approve**. You get:
 
 - one note for the brain instead of five (`profiles/template/personal-note.md`), holding how you work there, status, decisions, open items and a log;
-- `ship` and `hostile-review` in local mode if you merge locally: a branch, tests, a review in a fresh context, then a merge only on your yes;
+- `ship`, `hostile-review` and `answer-review` in local mode if you merge locally: a branch, tests, a review in a fresh context, then a merge only on your yes;
 - the same rules as on a team project. The ticket rule simply doesn't apply if you don't use tickets.
 
 ## What's in it
