@@ -1,7 +1,7 @@
 ---
 kit: devops
 status: outline
-core: [core/brain.md, core/workflow.md]
+core: [core/brain.md, core/workflow.md, core/rules/facts.md, core/rules/git.md, core/rules/planning-and-testing.md, core/rules/background-work.md, core/rules/messages.md]
 procedures: []
 ---
 
@@ -9,7 +9,7 @@ procedures: []
 
 For people who run deployments and infrastructure with an AI agent.
 
-This kit is an outline. Installing it today gives you the brain and the workflow only. What it will contain:
+This kit is an outline. Installing it today gives you the brain, the workflow and the shared rules listed above. What it will contain:
 
 - the core rules, ship and the reviews, applied to infrastructure changes;
 - safety guards for commands that are hard to undo;

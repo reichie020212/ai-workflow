@@ -1,6 +1,6 @@
 ---
 kit: developer
-core: [core/brain.md, core/workflow.md]
+core: [core/brain.md, core/workflow.md, core/rules/facts.md, core/rules/git.md, core/rules/reviews.md, core/rules/tickets.md, core/rules/planning-and-testing.md, core/rules/background-work.md, core/rules/messages.md]
 procedures: [ship, hostile-review, answer-review, interview, analyze, expert-review, handoff, ui-check, ticket-gap-analysis, adr-create, adr-sync]
 third_party:
   - {name: superpowers, version: "7.0.2", source: "claude-plugins-official", used_by: [ship, interview]}
@@ -15,11 +15,12 @@ For anyone who changes code with an AI agent. It covers a change from the first 
 ## What it installs
 
 - **The brain and the workflow:** [core/brain.md](../core/brain.md), [core/workflow.md](../core/workflow.md).
+- **The shared rules** (in `core/rules/`): [facts](../core/rules/facts.md), [git](../core/rules/git.md), [reviews](../core/rules/reviews.md), [tickets](../core/rules/tickets.md), [planning and testing](../core/rules/planning-and-testing.md), [background work](../core/rules/background-work.md), [messages](../core/rules/messages.md). Each rule keeps its reason.
 - **Procedures** (in `core/procedures/`):
 
   | Procedure | Use it to |
   |---|---|
-  | [ship](../core/procedures/ship.md) | take a change from branch to a ready pull request, and later to merge |
+  | [ship](../core/procedures/ship.md) | take a change from branch to a ready pull request, and later to merge; or, on a project without pull requests, to a local merge you approve |
   | [hostile-review](../core/procedures/hostile-review.md) | review your own work as if it were broken |
   | [answer-review](../core/procedures/answer-review.md) | apply review feedback without regressing anything |
   | [interview](../core/procedures/interview.md) | turn a rough spec into one ready to build |
