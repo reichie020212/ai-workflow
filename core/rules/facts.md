@@ -15,5 +15,7 @@ Before anything that states a fact leaves the machine (a reply, a commit message
 
 - **Notes are leads, not evidence.** A note says what was true when it was written. Check it before it goes into anything another person reads.
   **Why:** copying a stale note forward turns it into a published mistake.
-- **Re-derive the premise of a question** before you ask the user to decide something. A question built on a wrong premise wastes their decision.
-- **When you find a mistake you published, correct it where it was published,** and search for the same sentence elsewhere: it usually lives in more than one place.
+- **Re-derive the premise of a question** before you ask the user to decide something.
+  **Why:** a question built on a wrong premise wastes their decision, and they may not spot the premise.
+- **When you find a mistake you published, correct it where it was published,** and search for the same sentence elsewhere.
+  **Why:** the same sentence usually lives in more than one place, and the copy you didn't fix keeps the mistake alive.

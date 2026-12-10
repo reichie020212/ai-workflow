@@ -9,7 +9,7 @@ procedures: []
 
 For roles that don't write code (product, QA, support): how to work with an AI agent safely and keep its context.
 
-This kit is an outline. Installing it today gives you the brain, the workflow and the shared rules listed above. What it will contain:
+This kit is an outline. Installing it today gives you the brain, the workflow and these shared rules from `core/rules/`: facts, git and messages. What it will contain:
 
 - git and pull request basics for reading and commenting on work;
 - the handoff procedure, for filing issues an engineer can act on.

@@ -8,12 +8,12 @@
 6. **Check every fact at its source** before it goes to anyone else.
 7. **Update the brain** when the task finishes.
 
-The shared rules, each with its reason, are in `core/rules/`:
+The shared rules, each with its reason, are in `core/rules/`. Your kit installs the ones it needs; the developer kit has all seven:
 
-- [facts](rules/facts.md): check every fact at its source before it goes out;
-- [git](rules/git.md): branches, commits, hooks, history;
-- [reviews](rules/reviews.md): which review for whose work, and always a verdict;
-- [tickets](rules/tickets.md): linking work to tickets, for projects that use them;
-- [planning and testing](rules/planning-and-testing.md): plan first, test first, and what counts as a pass;
-- [background work](rules/background-work.md): how to wait on long runs without fooling yourself;
-- [messages](rules/messages.md): anything sent in the user's name.
+- `facts.md`: check every fact at its source before it goes out;
+- `git.md`: branches, commits, hooks, history;
+- `reviews.md`: which review for whose work, and always a verdict;
+- `tickets.md`: linking work to tickets, for projects that use them;
+- `planning-and-testing.md`: plan first, test first, and what counts as a pass;
+- `background-work.md`: how to wait on long runs without fooling yourself;
+- `messages.md`: anything sent in your name.

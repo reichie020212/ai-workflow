@@ -2,7 +2,7 @@
 name: ship
 description: Take an approved plan, or any change that touches several files, from the first commit to a pull request that is ready for people to review, and then through teammate reviews to merge. Feature branch off the right base, commits as you go, one full test run, a draft pull request, a browser check when the change reaches the UI, hostile reviews in a fresh context until a round has nothing blocking (at most 3), then ready. Triggers - "ship this", "branch and PR this", "start executing the plan", "begin implementing", "is it ready to merge", "I'm about to merge".
 kit: developer
-needs: [subagent, shell]
+needs: [subagent, shell, gh]
 command: true
 ---
 
@@ -24,9 +24,9 @@ Skip it, without comment, when you aren't in a repository, the change is trivial
 
 Keep a task list mirroring the steps, and keep it current.
 
-**Two modes.** By default ship ends at a pull request on the project's host. When there is no remote, no host command-line tool, or your notes for this project say the user works without pull requests (common on a personal project), run [local mode](#local-mode-no-pull-request) instead: the same branch, tests and fresh-context review, ending in a local merge the user approves. Record which mode a project uses in your notes, so you ask once.
+**Two modes.** By default ship ends at a pull request on the project's host. When the repository has no remote, or your notes for this project say the user merges locally without pull requests (common on a personal project), run [local mode](#local-mode-no-pull-request) instead: the same branch, tests and fresh-context review, ending in a local merge the user approves. When it isn't clear which applies, ask once and record the answer in your notes. A missing host command-line tool is not a reason for local mode: use the host's web interface for those steps.
 
-**Host commands.** The commands below use the GitHub CLI (`gh`). On GitLab the matching ones are `glab mr create --draft`, `glab mr view`, `glab ci status` and `glab mr update --ready`. On any other host, use its web interface or command-line tool for the same step, and say which one you used.
+**Host commands.** The commands below use the GitHub CLI (`gh`). On GitLab: `glab mr create --draft --target-branch <base>` for the draft, `glab mr view` for its state, `glab ci status --wait` to wait on CI and `glab mr update --ready` to mark it ready; the other `gh` calls map to the matching `glab` or web-interface step. On any other host, use its web interface or command-line tool for the same step, and say which one you used.
 
 ## Claims check: the accuracy gate on everything you publish
 
@@ -80,7 +80,7 @@ Commit after each meaningful step that leaves the tree working.
 
 2. `git push -u origin <branch>`.
 3. `gh pr create --draft --base <base> --title "<title>" --body-file <file>`. The body is a short summary and a test plan. Every ticked test-plan box carries the command and its result; every unticked one says why it couldn't run. Run the claims check on the title and body first.
-4. **Link the ticket and start CI.** Put `Closes #N` (or `Part of #N` for partial work) in the body. When the base isn't the default branch, also comment on the ticket and start CI by hand (step 0). Copy the ticket's labels where the project asks for that.
+4. **Link the ticket and start CI.** Put `Closes #N` (or `Part of #N` for partial work) in the body. For partial work, or when the base isn't the default branch, also comment on the ticket naming the pull request; when the base isn't the default branch, start CI by hand too (step 0). Copy the ticket's labels where the project asks for that.
 
 ### 4. Optional: simplify
 
@@ -166,18 +166,19 @@ Everything above checked the pull request against the base as it was. What bites
 
 ## Local mode (no pull request)
 
-For a project with no remote, no host tool, or a user who merges locally. Every step keeps its purpose; only the host steps change.
+For a repository with no remote, or a user who merges locally without pull requests. Every step keeps its purpose; only the host steps change.
 
-1. **Steps 0–2 as written,** with the base read from your notes or `git symbolic-ref --short HEAD` before you branch (ask if unsure). Never commit on the base.
-2. **Step 3 without the host:** run the full suite once, then skip the push and the pull request. If a remote exists but the user doesn't use pull requests, push the branch only if they want a backup there.
-3. **Step 5 as written** when the change reaches the UI.
-4. **Steps 6–8 on the branch:** the fresh-context reviewer follows [hostile-review](hostile-review.md) in local mode, over `git diff <base>...<branch>` at the branch's head SHA. Its report comes back to you instead of being posted; the round loop and its cap are unchanged.
-5. **Step 9 becomes "ready to merge":** the suite passed at the current head, the review loop exited, nothing unfinished is left. Then tell the user, in a few lines, what the branch does, the test and review results, and the merge you propose (`git merge --no-ff <branch>` into the base, or the user's own rule). **Merge only on their yes.** After merging, delete the branch if they want.
-6. **Steps 10 and 11** don't apply; if the base moved while you worked, merge it into the branch and re-run the suite before proposing the merge.
+1. **Base:** the task, then your notes for this repository, then `git config init.defaultBranch` if that branch exists. Use the current branch (`git symbolic-ref --short HEAD`) only when it isn't a task branch. Otherwise, or if unsure, ask, and record the answer.
+2. **Branch:** with a remote, `git fetch origin <base>` and `git checkout -b <branch> origin/<base>` as in step 1; without one, `git checkout -b <branch> <base>`. Reuse an existing branch for this task. Never commit on the base. Step 2 (commit as you go) applies unchanged.
+3. **Test:** run the full suite once, as step 3.1. Also run locally what CI would run (lint, type checks, security and packaging checks), or name the ones that can't run here. Skip the push and the pull request; if a remote exists, push the branch only if the user wants a backup there.
+4. **UI check:** step 5 as written, when the change reaches the UI. Put the result in the report instead of on a pull request.
+5. **Review loop:** steps 6 and 8 on the branch. The fresh-context reviewer follows [hostile-review](hostile-review.md) in local mode over `<base>...<branch>` at the branch's head SHA, and reports back to you instead of posting. Address each round with [answer-review](answer-review.md) in local mode. The round loop and its cap are unchanged; findings still open at the cap go into the merge proposal.
+6. **Before proposing the merge:** step 11.1 and 11.2 against the local base. If the base moved while you worked, merge it into the branch and re-run the suite. Where the project has a version that must strictly increase on upgrade, compare it with the base's now and re-bump if it's at or below (two branches bumping to the same version merge cleanly, and the second's upgrade never runs).
+7. **Propose the merge:** the suite passed at the current head, the review loop exited, nothing unfinished is left. Tell the user, in a few lines, what the branch does, the test, check and review results (and any finding still open), and the merge you propose: `git merge --no-ff <branch>` into the base, or the user's own rule. **Merge only on their yes,** then delete the branch if they want. Steps 9 and 10 don't apply.
 
 ## Without subagents
 
-Steps 6 and 10 need a reviewer that didn't write the code. Without a subagent tool, don't review in this context. Push the draft, then give the user a ready-to-paste prompt for a fresh session: "Run a hostile review of pull request <n> at head <sha> following core/procedures/hostile-review.md from <clone or project path>; post it with a verdict." Continue from step 7 when its review is in. If the user declines a fresh session, say plainly in the pull request body that no independent review was done; never post a self-review formatted to look like one.
+Steps 6 and 10 need a reviewer that didn't write the code. Without a subagent tool, don't review in this context. Push the draft, then give the user a ready-to-paste prompt for a fresh session: "Run a hostile review of pull request <n> at head <sha> following core/procedures/hostile-review.md from <clone or project path>; post it with a verdict." In local mode, there is no draft to push: the prompt names the branch instead ("…of branch <b> at <sha>, base <base>, local mode; report back with a verdict"). Continue from step 7 when its review is in. If the user declines a fresh session, say plainly that no independent review was done, in the pull request body or, in local mode, in the merge proposal; never post a self-review formatted to look like one.
 
 The UI check in step 5 can run in this context; it only costs more context.
 
