@@ -2,7 +2,7 @@
 name: ship
 description: Take an approved plan, or any change that touches several files, from the first commit to a pull request that is ready for people to review, and then through teammate reviews to merge. Feature branch off the right base, commits as you go, one full test run, a draft pull request, a browser check when the change reaches the UI, hostile reviews in a fresh context until a round has nothing blocking (at most 3), then ready. Triggers - "ship this", "branch and PR this", "start executing the plan", "begin implementing", "is it ready to merge", "I'm about to merge".
 kit: developer
-needs: [subagent, shell, gh]
+needs: [subagent, shell]
 command: true
 ---
 
@@ -23,6 +23,10 @@ Skip it, without comment, when you aren't in a repository, the change is trivial
 **A task's stated constraints override this procedure's defaults.** If the prompt, spec or ticket names a base branch, says not to mark the pull request ready, limits what to run, or routes questions somewhere other than the screen, follow it.
 
 Keep a task list mirroring the steps, and keep it current.
+
+**Two modes.** By default ship ends at a pull request on the project's host. When there is no remote, no host command-line tool, or your notes for this project say the user works without pull requests (common on a personal project), run [local mode](#local-mode-no-pull-request) instead: the same branch, tests and fresh-context review, ending in a local merge the user approves. Record which mode a project uses in your notes, so you ask once.
+
+**Host commands.** The commands below use the GitHub CLI (`gh`). On GitLab the matching ones are `glab mr create --draft`, `glab mr view`, `glab ci status` and `glab mr update --ready`. On any other host, use its web interface or command-line tool for the same step, and say which one you used.
 
 ## Claims check: the accuracy gate on everything you publish
 
@@ -159,6 +163,17 @@ Everything above checked the pull request against the base as it was. What bites
 3. **Stacked pull requests:** merge bottom-up with a merge commit, not a squash, then delete the merged branch so the host retargets the next one. A retarget runs no CI, so start it (close and reopen, or dispatch by hand), and check whether it dismissed approvals before asking for new ones. If a lower one was squash-merged anyway, the next still carries its original commits: `git rebase --onto <base> <old-lower-head>`, force-push, and CI again.
 4. **Mergeable now:** CI green on the current head, the approvals the project requires, the ticket linked (`gh pr view <n> --json mergeable,reviewDecision,closingIssuesReferences`).
 5. **Comment on the pull request** with what was re-checked: the base merge, versions, suites with their counts, CI. If anything failed, say what, and don't call it mergeable.
+
+## Local mode (no pull request)
+
+For a project with no remote, no host tool, or a user who merges locally. Every step keeps its purpose; only the host steps change.
+
+1. **Steps 0–2 as written,** with the base read from your notes or `git symbolic-ref --short HEAD` before you branch (ask if unsure). Never commit on the base.
+2. **Step 3 without the host:** run the full suite once, then skip the push and the pull request. If a remote exists but the user doesn't use pull requests, push the branch only if they want a backup there.
+3. **Step 5 as written** when the change reaches the UI.
+4. **Steps 6–8 on the branch:** the fresh-context reviewer follows [hostile-review](hostile-review.md) in local mode, over `git diff <base>...<branch>` at the branch's head SHA. Its report comes back to you instead of being posted; the round loop and its cap are unchanged.
+5. **Step 9 becomes "ready to merge":** the suite passed at the current head, the review loop exited, nothing unfinished is left. Then tell the user, in a few lines, what the branch does, the test and review results, and the merge you propose (`git merge --no-ff <branch>` into the base, or the user's own rule). **Merge only on their yes.** After merging, delete the branch if they want.
+6. **Steps 10 and 11** don't apply; if the base moved while you worked, merge it into the branch and re-run the suite before proposing the merge.
 
 ## Without subagents
 

@@ -27,7 +27,7 @@ If `.ai-workflow/installed.lock` already exists in the project, this is an updat
   | Gemini CLI | `gemini` |
   | anything else, or no shell access | `copy` |
 
-  `copy` puts the full text of the kit (about 80 KB for the developer kit) into one instructions file, which the tool then loads in every session. Prefer a tool-specific mode when one fits.
+  `copy` puts the full text of the kit (about 95 KB for the developer kit) into one instructions file, which the tool then loads in every session. Prefer a tool-specific mode when one fits.
 
 - **The project:** the current working directory, or its git root.
 - **What already exists there:**
@@ -45,7 +45,7 @@ Ask only what you couldn't work out yourself, one at a time:
 2. **AI tool**, if step 2 left it unclear.
 3. **Notes app**: where the brain will live (Obsidian, plain Markdown in a folder, a wiki…). See [core/brain.md](core/brain.md).
 4. **Team chat**: only for the manager kit.
-5. **Client work or solo?** Client work gets a client note from `profiles/template/`.
+5. **Client work, team, or personal project?** Client work gets a client note and five project notes from `profiles/template/`; a team project without a client gets the five project notes; a personal project gets the single [personal note](profiles/template/personal-note.md). For a personal or solo project, also ask whether changes end in a pull request or a local merge they approve: [ship](core/procedures/ship.md) has a local mode for the second, and the answer goes in the notes.
 
 ## 4. Choose where it installs
 
@@ -77,7 +77,7 @@ Run `<clone>/scripts/doctor.sh --project "<project dir>"` (or `--user`). Report 
 
 ## 8. Set up the brain and local add-ons
 
-- **The brain:** offer to create the notes described in [core/brain.md](core/brain.md) in the user's notes app, from `profiles/template/`. Then record where they are: add a line `Project notes: <path or link>` to the instructions file, **outside** the marked block (the installer rewrites everything inside it). Later sessions find the notes through that line.
+- **The brain:** offer to create the notes described in [core/brain.md](core/brain.md) in the user's notes app, from `profiles/template/` (the personal note for a personal project). Fill in what you already know from the project: base branch, how changes end, the run, test and lint commands. Then record where they are: add a line `Project notes: <path or link>` to the instructions file, **outside** the marked block (the installer rewrites everything inside it). Later sessions find the notes through that line.
 - **Local add-ons:** explain them in one line. Steps that belong only to this user or this project (a report to a manager session, a test-database clean-up, a commit email) go in `<procedure>.local.md`:
   - in `.ai-workflow.local/` (project install);
   - or in `~/.config/ai-workflow/local/` (user install).

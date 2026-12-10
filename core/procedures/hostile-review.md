@@ -36,6 +36,8 @@ If the author is anyone else, **stop**. Run a standard review instead and say so
 
 ### 0. Pin the tree down (first, every time)
 
+**Local mode** (a branch or uncommitted work, no pull request): the head is `git rev-parse <branch>` (or the working tree, for uncommitted work, which you read with `git diff`), the base is the branch it was cut from, and the change is `git diff <base>...<head>`. Skip the `gh` calls below; everything else in this step applies.
+
 A stale checkout is the largest source of invented findings, and the most damaging: a stale *base* makes correct work look like fiction, and nothing about such a finding looks wrong.
 
 ```bash
@@ -118,6 +120,8 @@ Most severe first. **Never trim the list to look tidy:** if there are 13, report
 If the project has a review guide (a `REVIEW.md` or similar), its format wins over this one.
 
 ### 5. Land a verdict
+
+**Local mode:** there is nothing to post. Report the findings and the verdict to whoever asked for the review (the user, or [ship](ship.md)), with the verdict on the first line exactly as below.
 
 A plain comment carries no verdict: the pull request still shows as un-reviewed. Always submit a formal review:
 
